@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusVPN</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e1a;
+  --surface:#111827;
+  --surface2:#1a2235;
+  --accent:#00d4aa;
+  --accent2:#0066ff;
+  --text:#e8f0fe;
+  --muted:#6b7db3;
+  --border:#1e2d4a;
+}
+body{
+  background:var(--bg);
+  font-family:'Space Grotesk',sans-serif;
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.vpn-wrap{
+  background:var(--bg);
+  border-radius:16px;
+  overflow:hidden;
+  border:0.5px solid var(--border);
+  width:100%;
+  max-width:760px;
+}
+.header{
+  background:var(--surface);
+  padding:14px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:0.5px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;letter-spacing:0.5px}
+.logo-icon{
+  width:28px;height:28px;border-radius:6px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+}
+.nav{display:flex;gap:6px}
+.nav button{
+  background:transparent;border:0.5px solid var(--border);
+  color:var(--muted);padding:5px 12px;border-radius:6px;
+  font-size:12px;cursor:pointer;font-family:inherit;transition:all .2s;
+}
+.nav button:hover,.nav button.active{
+  background:var(--surface2);color:var(--text);border-color:var(--accent);
+}
+.main{padding:20px;display:grid;grid-template-columns:1fr 1.4fr;gap:16px}
+@media(max-width:560px){.main{grid-template-columns:1fr}}
+.panel{
+  background:var(--surface);border-radius:12px;
+  border:0.5px solid var(--border);padding:16px;
+}
+.panel-title{
+  font-size:11px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:1px;margin-bottom:14px;font-family:'IBM Plex Mono',monospace;
+}
+.status-ring{
+  width:100px;height:100px;margin:0 auto 16px;
+  position:relative;display:flex;align-items:center;justify-content:center;
+}
+.status-ring svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.ring-bg{fill:none;stroke:var(--border);stroke-width:3}
+.ring-fg{
+  fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;
+  stroke-dasharray:283;stroke-dashoffset:283;
+  transform:rotate(-90deg);transform-origin:50% 50%;
+  transition:stroke-dashoffset 1s ease,stroke .3s;
+}
+.ring-inner{text-align:center}
+.ring-inner span{display:block;font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace}
+.ring-inner strong{font-size:22px;font-weight:600;color:var(--accent)}
+.connect-btn{
+  width:100%;padding:10px;border:none;border-radius:8px;
+  font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;
+  transition:all .2s;margin-bottom:12px;letter-spacing:0.3px;
+}
+.connect-btn.off{background:var(--accent);color:#0a0e1a}
+.connect-btn.on{background:#1a2235;border:0.5px solid #e05260;color:#e05260}
+.connect-btn:hover{opacity:.85;transform:translateY(-1px)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--surface2);border-radius:8px;padding:10px;border:0.5px solid var(--border)}
+.stat-label{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-bottom:3px}
+.stat-val{font-size:14px;font-weight:600;color:var(--text)}
+.stat-val.green{color:var(--accent)}
+.stat-val.blue{color:#4d9fff}
+.servers-list{
+  display:flex;flex-direction:column;gap:6px;
+  max-height:260px;overflow-y:auto;
+}
+.servers-list::-webkit-scrollbar{width:3px}
+.servers-list::-webkit-scrollbar-track{background:transparent}
+.servers-list::-webkit-scrollbar-thumb{background:var(--border)}
+.server{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:8px;border:0.5px solid var(--border);cursor:pointer;
+  transition:all .2s;background:var(--surface2);
+}
+.server:hover{border-color:var(--accent);background:#151e30}
+.server.active{border-color:var(--accent);background:#0d1f1e}
+.flag{font-size:18px;line-height:1}
+.server-info{flex:1}
+.server-name{font-size:13px;font-weight:500}
+.server-loc{font-size:11px;color:var(--muted)}
+.server-ping{font-size:11px;font-family:'IBM Plex Mono',monospace}
+.ping-good{color:var(--accent)}
+.ping-mid{color:#f59e0b}
+.ping-bad{color:#e05260}
+.signal{display:flex;gap:2px;align-items:flex-end}
+.signal span{width:3px;border-radius:1px;background:var(--muted)}
+.signal span:nth-child(1){height:5px}
+.signal span:nth-child(2){height:8px}
+.signal span:nth-child(3){height:11px}
+.signal span:nth-child(4){height:14px}
+.signal.s4 span{background:var(--accent)}
+.signal.s3 span:nth-child(1),.signal.s3 span:nth-child(2),.signal.s3 span:nth-child(3){background:var(--accent)}
+.signal.s2 span:nth-child(1),.signal.s2 span:nth-child(2){background:#f59e0b}
+.footer-bar{
+  background:var(--surface);border-top:0.5px solid var(--border);
+  padding:10px 20px;display:flex;align-items:center;justify-content:space-between;
+}
+.footer-stat{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.dot.off{background:#6b7db3}
+.protocol-tag{
+  background:var(--surface2);border:0.5px solid var(--border);
+  border-radius:4px;padding:2px 7px;font-size:10px;
+  font-family:'IBM Plex Mono',monospace;color:var(--muted);
+}
+.ip-display{
+  font-family:'IBM Plex Mono',monospace;font-size:12px;
+  padding:8px 10px;background:var(--surface2);border-radius:6px;
+  border:0.5px solid var(--border);color:var(--muted);
+  margin-bottom:12px;display:flex;justify-content:space-between;
+}
+.ip-display .label{color:var(--muted);font-size:10px}
+.ip-display .val{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="vpn-wrap">
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-shield-lock" style="color:#0a0e1a;font-size:14px"></i></div>
+      NexusVPN
+    </div>
+    <div class="nav">
+      <button class="active">لوحة التحكم</button>
+      <button>الإعدادات</button>
+      <button>السجل</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="panel">
+        <div class="panel-title">الحالة</div>
+        <div class="status-ring">
+          <svg viewBox="0 0 100 100">
+            <circle class="ring-bg" cx="50" cy="50" r="45"/>
+            <circle class="ring-fg" id="ringFg" cx="50" cy="50" r="45"/>
+          </svg>
+          <div class="ring-inner">
+            <strong id="statusIcon">⬤</strong>
+            <span id="statusText">غير متصل</span>
+          </div>
+        </div>
+        <div class="ip-display">
+          <span>
+            <div class="label">IP الحالي</div>
+            <div class="val" id="currentIp">196.44.xx.xx</div>
+          </span>
+          <span style="text-align:right">
+            <div class="label">مخفي</div>
+            <div class="val" id="hiddenIp" style="color:var(--muted)">—</div>
+          </span>
+        </div>
+        <button class="connect-btn off" id="connectBtn" onclick="toggleConnect()">اتصال</button>
+        <div class="stats-grid">
+          <div class="stat"><div class="stat-label">التنزيل</div><div class="stat-val green" id="dl">—</div></div>
+          <div class="stat"><div class="stat-label">الرفع</div><div class="stat-val blue" id="ul">—</div></div>
+          <div class="stat"><div class="stat-label">الجلسة</div><div class="stat-val" id="sess">—</div></div>
+          <div class="stat"><div class="stat-label">التشفير</div><div class="stat-val green">AES-256</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">اختر الخادم</div>
+      <div class="servers-list" id="serverList">
+        <div class="server active" data-ping="12" data-id="0" onclick="selectServer(this)">
+          <span class="flag">🇩🇪</span>
+          <div class="server-info"><div class="server-name">ألمانيا — فرانكفورت</div><div class="server-loc">أوروبا · P2P مدعوم</div></div>
+          <div class="signal s4"><span></span><span></span><span></span><span></span></div>
+          <div class="server-ping ping-good">12 ms</div>
+        </div>
+        <div class="server" data-ping="28" data-id="1" onclick="selectServer(this)">
+          <span class="flag">🇳🇱</span>
+          <div class="server-info"><div class="server-name">هولندا — أمستردام</div><div class="server-loc">أوروبا · مُحسّن للبث</div></div>
+          <div class="signal s4"><span></span><span></span><span></span><span></span></div>
+          <div class="server-ping ping-good">28 ms</div>
+        </div>
+        <div class="server" data-ping="48" data-id="2" onclick="selectServer(this)">
+          <span class="flag">🇺🇸</span>
+          <div class="server-info"><div class="server-name">الولايات المتحدة — نيويورك</div><div class="server-loc">أمريكا الشمالية</div></div>
+          <div class="signal s3"><span></span><span></span><span></span><span></span></div>
+          <div class="server-ping ping-good">48 ms</div>
+        </div>
+        <div class="server" data-ping="62" data-id="3" onclick="selectServer(this)">
+          <span class="flag">🇸🇬</span>
+          <div class="server-info"><div class="server-name">سنغافورة</div><div class="server-loc">آسيا · زمن استجابة منخفض</div></div>
+          <div class="signal s3"><span></span><span></span><span></span><span></span></div>
+          <div class="server-ping ping-mid">62 ms</div>
+        </div>
+        <div class="server" data-ping="88" data-id="4" onclick="selectServer(this)">
+          <span class="flag">🇯🇵</span>
+          <div class="server-info"><div class="server-name">اليابان — طوكيو</div><div class="server-loc">آسيا · سرعة عالية</div></div>
+          <div class="signal s3"><span></span><span></span><span></span><span></span></div>
+          <div class="server-ping ping-mid">88 ms</div>
+        </div>
+        <div class="server" data-ping="145" data-id="5" onclick="selectServer(this)">
+          <span class="flag">🇧🇷</span>
+          <div class="server-info"><div class="server-name">البرازيل — ساو باولو</div><div class="server-loc">أمريكا الجنوبية</div></div>
+          <div class="signal s2"><span></span><span></span><span></span><span></span></div>
+          <div class="server-ping ping-bad">145 ms</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <div class="footer-stat">
+      <div class="dot off" id="dotEl"></div>
+      <span id="footerStatus">غير متصل</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="protocol-tag">WireGuard</div>
+      <div class="protocol-tag">Kill Switch: ON</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let connected=false,timer=null,secs=0,dlBytes=0,ulBytes=0,selectedServer=0;
+const servers=[
+  {ip:'185.212.24.'},
+  {ip:'91.108.4.'},
+  {ip:'198.41.128.'},
+  {ip:'103.86.96.'},
+  {ip:'130.61.240.'},
+  {ip:'177.54.155.'}
+];
+function rand(a,b){return Math.floor(Math.random()*(b-a)+a)}
+function fmtBytes(b){
+  if(b<1024)return b+'B';
+  if(b<1048576)return(b/1024).toFixed(1)+'KB';
+  return(b/1048576).toFixed(2)+'MB';
+}
+function fmtTime(s){
+  const m=Math.floor(s/60),sec=s%60;
+  return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+function selectServer(el){
+  document.querySelectorAll('.server').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  selectedServer=parseInt(el.dataset.id);
+  if(connected){disconnect();setTimeout(connect,400);}
+}
+function toggleConnect(){connected?disconnect():connect();}
+function connect(){
+  connected=true;secs=0;dlBytes=0;ulBytes=0;
+  document.getElementById('connectBtn').textContent='قطع الاتصال';
+  document.getElementById('connectBtn').className='connect-btn on';
+  document.getElementById('statusText').textContent='متصل';
+  document.getElementById('ringFg').style.strokeDashoffset='0';
+  document.getElementById('ringFg').style.stroke='var(--accent)';
+  document.getElementById('dotEl').className='dot';
+  document.getElementById('footerStatus').textContent='متصل · مشفّر';
+  document.getElementById('hiddenIp').textContent=servers[selectedServer].ip+rand(10,200);
+  document.getElementById('hiddenIp').style.color='var(--accent)';
+  timer=setInterval(()=>{
+    secs++;
+    dlBytes+=rand(500,8000);
+    ulBytes+=rand(100,2000);
+    document.getElementById('dl').textContent=fmtBytes(dlBytes);
+    document.getElementById('ul').textContent=fmtBytes(ulBytes);
+    document.getElementById('sess').textContent=fmtTime(secs);
+  },1000);
+}
+function disconnect(){
+  connected=false;clearInterval(timer);
+  document.getElementById('connectBtn').textContent='اتصال';
+  document.getElementById('connectBtn').className='connect-btn off';
+  document.getElementById('statusText').textContent='غير متصل';
+  document.getElementById('ringFg').style.strokeDashoffset='283';
+  document.getElementById('dotEl').className='dot off';
+  document.getElementById('footerStatus').textContent='غير متصل';
+  document.getElementById('hiddenIp').textContent='—';
+  document.getElementById('hiddenIp').style.color='var(--muted)';
+  document.getElementById('dl').textContent='—';
+  document.getElementById('ul').textContent='—';
+  document.getElementById('sess').textContent='—';
+}
+document.querySelector('.nav').addEventListener('click',e=>{
+  if(e.target.tagName==='BUTTON'){
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+});
+</script>
+</body>
+</html>
